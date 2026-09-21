@@ -30,6 +30,7 @@ fun HomeScreen(
     actions: TibeeActions,
     onFixPermission: () -> Unit,
     onRerunSetup: () -> Unit,
+    initialSection: SettingsSection = SettingsSection.CARD,
 ) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
     Column(
@@ -75,7 +76,7 @@ fun HomeScreen(
                 ConnectionCard(state)
                 SetupChecklistCard(state, onFixPermission = onFixPermission, modifier = Modifier.weight(1f))
             }
-            SettingsPane(state, actions, onRerunSetup, Modifier.weight(1f).fillMaxHeight())
+            SettingsPane(state, actions, onRerunSetup, Modifier.weight(1f).fillMaxHeight(), initialSection = initialSection)
         }
     }
     }

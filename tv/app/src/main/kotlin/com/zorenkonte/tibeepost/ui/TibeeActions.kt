@@ -14,6 +14,8 @@ interface TibeeActions {
     fun chooseAccent(hex: String)
     fun choosePosition(wire: String)
     fun chooseSound(wire: String)
+    fun changeSpeechServer(value: String)
+    fun testSpeech()
     fun openOverlaySettings()
     fun completeOnboarding()
     fun resetOnboarding()
@@ -32,6 +34,8 @@ interface TibeeActions {
         override fun chooseAccent(hex: String) {}
         override fun choosePosition(wire: String) {}
         override fun chooseSound(wire: String) {}
+        override fun changeSpeechServer(value: String) {}
+        override fun testSpeech() {}
         override fun openOverlaySettings() {}
         override fun completeOnboarding() {}
         override fun resetOnboarding() {}

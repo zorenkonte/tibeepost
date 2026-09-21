@@ -29,11 +29,18 @@ import com.zorenkonte.tibeepost.ui.components.ChoiceRow
 import com.zorenkonte.tibeepost.ui.components.SliderRow
 import com.zorenkonte.tibeepost.ui.components.SwatchRow
 import com.zorenkonte.tibeepost.ui.components.SwitchRow
+import com.zorenkonte.tibeepost.ui.components.TextEntryRow
 import com.zorenkonte.tibeepost.ui.theme.tvFocusFrame
 
 @Composable
-fun SettingsPane(state: TibeeUiState, actions: TibeeActions, onRerunSetup: () -> Unit, modifier: Modifier = Modifier) {
-    var section by rememberSaveable { mutableStateOf(SettingsSection.CARD) }
+fun SettingsPane(
+    state: TibeeUiState,
+    actions: TibeeActions,
+    onRerunSetup: () -> Unit,
+    modifier: Modifier = Modifier,
+    initialSection: SettingsSection = SettingsSection.CARD,
+) {
+    var section by rememberSaveable { mutableStateOf(initialSection) }
     Card(
         modifier = modifier,
         shape = MaterialTheme.shapes.extraLarge,
@@ -155,6 +162,24 @@ private fun androidx.compose.foundation.lazy.LazyListScope.soundRows(state: Tibe
             subtitle = stringResource(R.string.sound_preview_body),
             actionLabel = stringResource(R.string.action_play),
             onClick = actions::previewChime,
+        )
+    }
+    item {
+        TextEntryRow(
+            title = stringResource(R.string.row_speech_server),
+            subtitle = stringResource(R.string.row_speech_server_body),
+            value = state.speechServer,
+            placeholder = stringResource(R.string.speech_server_hint),
+            emptyLabel = stringResource(R.string.speech_server_off),
+            onCommit = actions::changeSpeechServer,
+        )
+    }
+    item {
+        ActionRow(
+            title = stringResource(R.string.speech_test),
+            subtitle = state.speechTestResult.ifEmpty { stringResource(R.string.speech_test_body) },
+            actionLabel = stringResource(R.string.action_play),
+            onClick = actions::testSpeech,
         )
     }
 }

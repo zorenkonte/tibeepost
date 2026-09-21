@@ -23,6 +23,7 @@ export default defineConfig({
           { text: 'Getting started', link: '/guide/getting-started' },
           { text: 'TV settings screen', link: '/guide/tv-settings' },
           { text: 'Web client', link: '/guide/web-client' },
+          { text: 'Natural voice', link: '/guide/natural-voice' },
           { text: 'Troubleshooting', link: '/guide/troubleshooting' },
         ],
       },

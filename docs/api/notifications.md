@@ -42,8 +42,13 @@ Plain `http://` URLs are allowed.
 ## Sound and speech
 
 Sound plays through the notification audio stream: the bundled chime for `default`, or a streamed
-audio file for a URL. Text-to-speech starts after the sound finishes when `speak` is true. A TV
-without a speech engine simply skips speaking.
+audio file for a URL. Speech starts after the sound finishes when `speak` is true and reads the
+title followed by the message.
+
+By default the TV's own text-to-speech engine speaks. When a [speech server](/guide/natural-voice)
+is set on the TV, the audio is fetched from that server instead and the TV voice is only used as a
+fallback when the server does not answer. A TV without a speech engine and without a server simply
+skips speaking.
 
 ## Text and focus
 
