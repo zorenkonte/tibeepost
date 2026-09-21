@@ -55,6 +55,10 @@ class Settings(context: Context) {
         get() = prefs.getString(SettingsKeys.SOUND, "default") ?: "default"
         set(value) = prefs.edit().putString(SettingsKeys.SOUND, value).apply()
 
+    var speechServer: String
+        get() = prefs.getString(SettingsKeys.SPEECH_SERVER, "") ?: ""
+        set(value) = prefs.edit().putString(SettingsKeys.SPEECH_SERVER, value.trim()).apply()
+
     fun toDefaults(): NotificationDefaults {
         val base = NotificationDefaults()
         return NotificationDefaults(
