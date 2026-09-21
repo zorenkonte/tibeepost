@@ -6,6 +6,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.tooling.preview.Preview
 import com.android.tools.screenshot.PreviewTest
 import com.zorenkonte.tibeepost.ui.home.HomeScreen
+import com.zorenkonte.tibeepost.ui.home.SettingsSection
 import com.zorenkonte.tibeepost.ui.onboarding.DoneStep
 import com.zorenkonte.tibeepost.ui.onboarding.PermissionStep
 import com.zorenkonte.tibeepost.ui.onboarding.TestStep
@@ -29,6 +30,8 @@ private val ready = TibeeUiState(
     accent = "#FF1744",
     position = "center",
     sound = "default",
+    speechServer = "192.168.1.10:5000",
+    speechTestResult = "",
     testResult = "",
     lastOpenedSettings = null,
 )
@@ -40,6 +43,13 @@ private val blocked = ready.copy(overlayPermitted = false, token = "k3yQz9fA2mN8
 @Composable
 fun HomeReadyPreview() {
     TibeeTheme { HomeScreen(ready, TibeeActions.None, onFixPermission = {}, onRerunSetup = {}) }
+}
+
+@PreviewTest
+@Preview(widthDp = 960, heightDp = 540)
+@Composable
+fun SoundTabPreview() {
+    TibeeTheme { HomeScreen(ready, TibeeActions.None, onFixPermission = {}, onRerunSetup = {}, initialSection = SettingsSection.SOUND) }
 }
 
 @PreviewTest

@@ -16,6 +16,8 @@ data class TibeeUiState(
     val accent: String,
     val position: String,
     val sound: String,
+    val speechServer: String,
+    val speechTestResult: String,
     val testResult: String,
     val lastOpenedSettings: String?,
 ) {

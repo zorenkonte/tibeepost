@@ -11,11 +11,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import com.zorenkonte.tibeepost.R
 import com.zorenkonte.tibeepost.bridge.NetworkAddress
 import com.zorenkonte.tibeepost.http.ServerConfig
 import com.zorenkonte.tibeepost.settings.Settings
 import com.zorenkonte.tibeepost.settings.TokenGenerator
 import com.zorenkonte.tibeepost.sound.ChimePlayer
+import com.zorenkonte.tibeepost.sound.SpeechPlayer
 import com.zorenkonte.tibeepost.ui.permission.OverlaySettingsLauncher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -32,6 +34,7 @@ class SettingsState(context: Context) : TibeeActions {
     private val settings = Settings(appContext)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var chime: ChimePlayer? = null
+    private var speech: SpeechPlayer? = null
 
     var token by mutableStateOf(settings.token)
         private set
@@ -52,6 +55,10 @@ class SettingsState(context: Context) : TibeeActions {
     var position by mutableStateOf(settings.position)
         private set
     var sound by mutableStateOf(settings.sound)
+        private set
+    var speechServer by mutableStateOf(settings.speechServer)
+        private set
+    var speechTestResult by mutableStateOf("")
         private set
 
     var ipAddress by mutableStateOf(NetworkAddress.current())
@@ -76,6 +83,8 @@ class SettingsState(context: Context) : TibeeActions {
         scope.cancel()
         chime?.release()
         chime = null
+        speech?.release()
+        speech = null
     }
 
     fun snapshot() = TibeeUiState(
@@ -94,6 +103,8 @@ class SettingsState(context: Context) : TibeeActions {
         accent = accent,
         position = position,
         sound = sound,
+        speechServer = speechServer,
+        speechTestResult = speechTestResult,
         testResult = testResult,
         lastOpenedSettings = lastOpenedSettings?.name,
     )
@@ -150,6 +161,23 @@ class SettingsState(context: Context) : TibeeActions {
         settings.sound = wire
     }
 
+    override fun changeSpeechServer(value: String) {
+        settings.speechServer = value
+        speechTestResult = ""
+    }
+
+    override fun testSpeech() {
+        val player = speech ?: SpeechPlayer(appContext).also { speech = it }
+        speechTestResult = appContext.getString(R.string.speech_test_running)
+        player.speak(appContext.getString(R.string.speech_test_sentence)) { source ->
+            speechTestResult = when (source) {
+                SpeechPlayer.Source.SERVER -> appContext.getString(R.string.speech_test_server)
+                SpeechPlayer.Source.DEVICE ->
+                    if (settings.speechServer.isBlank()) appContext.getString(R.string.speech_test_device) else appContext.getString(R.string.speech_test_fallback)
+            }
+        }
+    }
+
     override fun openOverlaySettings() {
         lastOpenedSettings = OverlaySettingsLauncher.open(appContext, packageName)
     }
@@ -182,6 +210,7 @@ class SettingsState(context: Context) : TibeeActions {
         accent = settings.accent
         position = settings.position
         sound = settings.sound
+        speechServer = settings.speechServer
     }
 
     private fun pingLocalServer(): Boolean = try {
