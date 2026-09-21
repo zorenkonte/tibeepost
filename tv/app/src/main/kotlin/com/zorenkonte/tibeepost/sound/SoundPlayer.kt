@@ -10,22 +10,22 @@ class SoundPlayer(context: Context) {
     private val mainThread = Handler(Looper.getMainLooper())
     private val chime = ChimePlayer(context)
     private val urlSound = UrlSoundPlayer()
-    private val speaker = Speaker(context)
+    private val speech = SpeechPlayer(context)
     private var pendingSpeech: Runnable? = null
 
     fun play(notification: Notification) {
         cancelPendingSpeech()
         urlSound.stop()
-        speaker.stop()
-        val speech = if (notification.speak) speechFor(notification) else null
+        speech.stop()
+        val text = if (notification.speak) speechFor(notification) else null
         when (val sound = notification.sound) {
-            SoundSpec.None -> speech?.let(speaker::speak)
+            SoundSpec.None -> text?.let(speech::speak)
             SoundSpec.Default -> {
                 chime.play()
-                speech?.let { scheduleSpeech(it, ChimePlayer.DURATION_MS + SPEECH_GAP_MS) }
+                text?.let { scheduleSpeech(it, ChimePlayer.DURATION_MS + SPEECH_GAP_MS) }
             }
             is SoundSpec.Url -> urlSound.play(sound.url) {
-                speech?.let { scheduleSpeech(it, SPEECH_GAP_MS) }
+                text?.let { scheduleSpeech(it, SPEECH_GAP_MS) }
             }
         }
     }
@@ -36,7 +36,7 @@ class SoundPlayer(context: Context) {
         cancelPendingSpeech()
         urlSound.stop()
         chime.release()
-        speaker.release()
+        speech.release()
     }
 
     private fun speechFor(notification: Notification): String =
@@ -45,7 +45,7 @@ class SoundPlayer(context: Context) {
     private fun scheduleSpeech(text: String, delayMs: Long) {
         val speech = Runnable {
             pendingSpeech = null
-            speaker.speak(text)
+            speech.speak(text)
         }
         pendingSpeech = speech
         mainThread.postDelayed(speech, delayMs)
