@@ -9,7 +9,7 @@ D-pad: up and down move between rows, left and right change a value, OK presses 
 - **Setup** is a checklist: draw over other apps, notification server, network. A red row has a
   **Fix** button that opens the permission guide.
 - **Settings tabs**: Card (test notification, default width, duration, dim, position), Colors
-  (background, text, accent swatches), Sound (default chime, preview), Security (token), Startup
+  (background, text, accent swatches), Sound (default chime, preview, speech server, test voice), Security (token), Startup
   (start on boot, run setup again).
 
 ## Permission guide
@@ -45,6 +45,10 @@ The setup runs once. **Run setup again** under the Startup tab brings it back.
   server, parser and overlay path.
 - **Default card width, duration, dim** are sliders; left and right move them in steps.
 - **Default position, sound** cycle with left and right.
+- **Speech server** opens the on-screen keyboard for the address of a Piper server, for example
+  `192.168.1.10:5000`. Off means the TV's own voice. See [Natural voice](/guide/natural-voice).
+- **Test voice** speaks a sample sentence through the current voice and reports whether the server
+  or the TV voice was used.
 - **Background, text color, accent** cycle through swatches; "None" is a valid accent.
 - **Auth token** Generate, regenerate or clear. The token is 32 random bytes, base64url encoded.
   See [Authentication](/api/#authentication) for what it protects.

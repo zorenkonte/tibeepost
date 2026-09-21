@@ -28,6 +28,8 @@ The full documentation lives at **https://zorenkonte.github.io/tibeepost/**:
   the home screen, every setting
 - [Web client](https://zorenkonte.github.io/tibeepost/guide/web-client): the copy served by the TV,
   the hosted copy, running it locally
+- [Natural voice](https://zorenkonte.github.io/tibeepost/guide/natural-voice): read messages aloud
+  with a Piper speech server on your network instead of the TV's robotic voice
 - [Troubleshooting](https://zorenkonte.github.io/tibeepost/guide/troubleshooting)
 - [HTTP API reference](https://zorenkonte.github.io/tibeepost/api/): every endpoint, field, response
   and error
