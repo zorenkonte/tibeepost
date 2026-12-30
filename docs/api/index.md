@@ -9,6 +9,8 @@ every response carries permissive [CORS](#cors) headers so browser apps can call
 | --- | --- | --- | --- |
 | `POST` | `/notify` | yes | Show a notification, or replace the one with the same `id` |
 | `DELETE` | `/notify/{id}` | yes | Remove a notification that is showing or queued |
+| `POST` `GET` `DELETE` | `/fish` | yes | Let a fish in from a device under the TV, ask about it, send it home |
+| `POST` `DELETE` | `/fish/marker` | yes | Point at the place of that device, or stop pointing |
 | `GET` | `/health` | no | Liveness check, returns the app version |
 | `GET` | `/info` | yes | Device name, IP, port, screen size, auth and permission state |
 | `OPTIONS` | any | no | CORS preflight, returns `204` |
@@ -131,6 +133,44 @@ card that returns after the queue drains.
 | --- | --- |
 | `200` | `{"id": "kitchen", "result": "dismissed"}` or `{"id": "...", "result": "removed-from-queue"}` |
 | `404` | `{"id": "kitchen", "result": "unknown"}` |
+
+## `/fish`
+
+A small ASCII fish visits the bottom of the screen from a device standing under the TV. It keeps
+the size it has on the device and swims in a patch as wide as the device, right above it, over
+whatever is playing. Then it drops back out of the bottom edge.
+
+| Request | Does |
+| --- | --- |
+| `POST /fish` | Lets the fish in |
+| `GET /fish` | Says whether it is here |
+| `DELETE /fish` | Sends it home early |
+| `POST /fish/marker` | Points an arrow at the device's place and shows the device's width there |
+| `DELETE /fish/marker` | Removes the arrow |
+
+| Field | Range | Default | Meaning |
+| --- | --- | --- | --- |
+| `x` | 0 to 1 | required | Middle of the device along the bottom edge, from the left |
+| `width` | 0.01 to 0.5 | 0.05 | Width of the device as a share of the screen's width |
+| `across` | -0.5 to 0.5 | 0 | Where on the device the fish comes up, from its left side to its right |
+| `lean` | -0.6 to 0.6 | 0 | Radians from straight up, positive to the right |
+| `stay` | 2 to 600 | 12 | Seconds before it heads home |
+| `seconds` | 0.1 to 600 | 5 | Marker only: how long the arrow stays |
+
+```bash
+curl -X POST http://TV_IP:8090/fish -d '{"x": 0.9, "width": 0.04}'
+```
+
+```json
+{ "result": "swimming", "returnsInMs": 13250, "lean": -0.12, "across": 0.18 }
+```
+
+`returnsInMs` is the time until the fish crosses the bottom edge on its way out, `across` is where
+and `lean` is the direction, in radians from straight down. `result` is `swimming`, `already-here`,
+`leaving`, `away`, or `asleep` when the screen is off and the fish was not let in.
+
+The app announces itself on the network as `_tibeepost._tcp`, so a device can find the TV without
+its address.
 
 ## `GET /health`
 
