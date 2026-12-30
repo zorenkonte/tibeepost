@@ -50,6 +50,10 @@ class OverlayWindowParams(private val context: Context) {
         PixelFormat.TRANSLUCENT,
     )
 
+    fun fullScreen(): WindowManager.LayoutParams = dim().apply {
+        flags = flags or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
+    }
+
     private fun gravityFor(position: Position) = when (position) {
         Position.CENTER -> Gravity.CENTER
         Position.TOP_LEFT -> Gravity.TOP or Gravity.START

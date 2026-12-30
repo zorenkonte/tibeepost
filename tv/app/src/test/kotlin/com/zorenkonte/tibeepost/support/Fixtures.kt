@@ -1,5 +1,6 @@
 package com.zorenkonte.tibeepost.support
 
+import com.zorenkonte.tibeepost.fish.FishSink
 import com.zorenkonte.tibeepost.http.Router
 import com.zorenkonte.tibeepost.http.ServerInfo
 import com.zorenkonte.tibeepost.http.StaticAssets
@@ -12,4 +13,5 @@ fun testRouter(
     defaults: NotificationDefaults = NotificationDefaults(),
     token: String = "",
     assets: StaticAssets = StaticAssets.Empty,
-) = Router(info, sink, NotificationPayloadParser { "generated-id" }, { defaults }, { token }, assets)
+    fish: FishSink = FakeFish(),
+) = Router(info, sink, NotificationPayloadParser { "generated-id" }, { defaults }, { token }, assets, fish)

@@ -10,8 +10,10 @@ import android.os.Looper
 import com.zorenkonte.tibeepost.R
 import com.zorenkonte.tibeepost.bridge.AndroidServerInfo
 import com.zorenkonte.tibeepost.bridge.AssetStaticAssets
+import com.zorenkonte.tibeepost.bridge.MainThreadFish
 import com.zorenkonte.tibeepost.bridge.MainThreadSink
 import com.zorenkonte.tibeepost.bridge.NetworkAddress
+import com.zorenkonte.tibeepost.fish.FishController
 import com.zorenkonte.tibeepost.http.Router
 import com.zorenkonte.tibeepost.http.ServerConfig
 import com.zorenkonte.tibeepost.http.TibeeServer
@@ -28,6 +30,7 @@ class ServerService : Service() {
     private lateinit var imageFetcher: ImageFetcher
     private lateinit var soundPlayer: SoundPlayer
     private lateinit var server: TibeeServer
+    private lateinit var fish: FishController
     private var restartAttempts = 0
     lateinit var overlay: OverlayController
         private set
@@ -37,6 +40,7 @@ class ServerService : Service() {
         imageFetcher = ImageFetcher()
         soundPlayer = SoundPlayer(this)
         overlay = OverlayController(this, imageFetcher, soundPlayer)
+        fish = FishController(this)
         val settings = Settings(this)
         val router = Router(
             info = AndroidServerInfo(this),
@@ -45,6 +49,7 @@ class ServerService : Service() {
             defaults = settings::toDefaults,
             token = settings::token,
             assets = AssetStaticAssets(assets, "web"),
+            fish = MainThreadFish(fish),
         )
         server = TibeeServer(ServerConfig.PORT, router)
     }
@@ -59,6 +64,7 @@ class ServerService : Service() {
         mainThread.removeCallbacksAndMessages(null)
         server.stop()
         overlay.dismissAll()
+        fish.clear()
         soundPlayer.release()
         imageFetcher.shutdown()
         super.onDestroy()
