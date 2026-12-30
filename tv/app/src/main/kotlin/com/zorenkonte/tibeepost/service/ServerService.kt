@@ -13,6 +13,7 @@ import com.zorenkonte.tibeepost.bridge.AssetStaticAssets
 import com.zorenkonte.tibeepost.bridge.MainThreadFish
 import com.zorenkonte.tibeepost.bridge.MainThreadSink
 import com.zorenkonte.tibeepost.bridge.NetworkAddress
+import com.zorenkonte.tibeepost.bridge.ServiceAdvertiser
 import com.zorenkonte.tibeepost.fish.FishController
 import com.zorenkonte.tibeepost.http.Router
 import com.zorenkonte.tibeepost.http.ServerConfig
@@ -31,6 +32,7 @@ class ServerService : Service() {
     private lateinit var soundPlayer: SoundPlayer
     private lateinit var server: TibeeServer
     private lateinit var fish: FishController
+    private lateinit var advertiser: ServiceAdvertiser
     private var restartAttempts = 0
     lateinit var overlay: OverlayController
         private set
@@ -41,6 +43,7 @@ class ServerService : Service() {
         soundPlayer = SoundPlayer(this)
         overlay = OverlayController(this, imageFetcher, soundPlayer)
         fish = FishController(this)
+        advertiser = ServiceAdvertiser(this)
         val settings = Settings(this)
         val router = Router(
             info = AndroidServerInfo(this),
@@ -65,6 +68,7 @@ class ServerService : Service() {
         server.stop()
         overlay.dismissAll()
         fish.clear()
+        advertiser.stop()
         soundPlayer.release()
         imageFetcher.shutdown()
         super.onDestroy()
@@ -75,6 +79,7 @@ class ServerService : Service() {
         try {
             server.start(ServerConfig.SOCKET_READ_TIMEOUT_MS, false)
             restartAttempts = 0
+            advertiser.start(ServerConfig.PORT)
             promoteToForeground(getString(R.string.status_listening, NetworkAddress.current() ?: "?", ServerConfig.PORT))
         } catch (_: IOException) {
             val delay = (1_000L shl restartAttempts.coerceAtMost(5))
